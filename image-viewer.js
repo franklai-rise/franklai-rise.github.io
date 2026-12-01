@@ -55,6 +55,15 @@
     event.preventDefault();
     returnToPage();
   });
+  // A tap during momentum scrolling can end without generating a click.
+  const back = viewer.querySelector('button');
+  back.addEventListener('touchend', event => {
+    if (event.touches.length || event.changedTouches.length !== 1) return;
+    const touch = event.changedTouches[0];
+    if (document.elementFromPoint(touch.clientX, touch.clientY) !== back) return;
+    event.preventDefault();
+    returnToPage();
+  }, { passive: false });
   viewer.addEventListener('cancel', event => {
     event.preventDefault();
     returnToPage();
