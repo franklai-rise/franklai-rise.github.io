@@ -511,6 +511,8 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="image-viewer.css">
+  <script defer src="image-viewer.js"></script>
 </head>
 
 <body>
@@ -569,12 +571,12 @@
     <section id="education">
       <h2 class="section-heading">Education</h2>
       <div class="education-item">
-        <img class="education-logo" src="images/education/scut.png" width="48" height="48" alt="South China University of Technology logo">
+        <a href="images/education/scut.png"><img class="education-logo" src="images/education/scut.png" width="48" height="48" alt="South China University of Technology logo"></a>
         <div><strong>South China University of Technology</strong> (Project 985), Guangzhou, China<br>
         M.Eng. in Civil Engineering, Sep. 2024-Expected Jun. 2027. Average Mark: 86.85/100. Admission with entrance exam waived.</div>
       </div>
       <div class="education-item">
-        <img class="education-logo" src="images/education/hainan.svg" width="48" height="48" alt="Hainan University logo">
+        <a href="images/education/hainan.svg"><img class="education-logo" src="images/education/hainan.svg" width="48" height="48" alt="Hainan University logo"></a>
         <div><strong>Hainan University</strong> (Project 211), Haikou, China<br>
         B.Eng. in Civil Engineering, Sep. 2020-Jun. 2024. GPA: 3.65/4.0 (88.44/100).</div>
       </div>
@@ -810,7 +812,7 @@
 
       <div class="entry project-entry">
         <div class="entry-media">
-          <img class="project-logo" loading="lazy" src="images/projects/stagemanager.svg" width="112" height="112" alt="StageManager logo">
+          <a href="images/projects/stagemanager.svg"><img class="project-logo" loading="lazy" src="images/projects/stagemanager.svg" width="112" height="112" alt="StageManager logo"></a>
         </div>
         <div>
           <h3 class="entry-title">StageManager for Windows · Lai Edition</h3>
@@ -821,7 +823,7 @@
 
       <div class="entry project-entry">
         <div class="entry-media">
-          <img class="project-logo" loading="lazy" src="images/projects/instanttranslate.png" width="112" height="112" alt="InstantTranslate logo">
+          <a href="images/projects/instanttranslate.png"><img class="project-logo" loading="lazy" src="images/projects/instanttranslate.png" width="112" height="112" alt="InstantTranslate logo"></a>
         </div>
         <div>
           <h3 class="entry-title">InstantTranslate for Windows</h3>
@@ -832,7 +834,7 @@
 
       <div class="entry project-entry">
         <div class="entry-media">
-          <img class="project-logo" loading="lazy" src="images/projects/pinboard.png" width="112" height="112" alt="Pinboard logo">
+          <a href="images/projects/pinboard.png"><img class="project-logo" loading="lazy" src="images/projects/pinboard.png" width="112" height="112" alt="Pinboard logo"></a>
         </div>
         <div>
           <h3 class="entry-title">Pinboard</h3>
@@ -887,6 +889,10 @@
     </section>
   </main>
 
+  <dialog class="image-viewer" aria-label="Image viewer">
+    <form method="dialog"><button autofocus type="submit">← Back</button></form>
+    <div class="image-viewer-stage"><img alt=""></div>
+  </dialog>
   <script data-goatcounter="https://franklai-rise.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

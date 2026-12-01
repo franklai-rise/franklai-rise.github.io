@@ -37,6 +37,8 @@
     .note { margin: 12px 0 0; color: #888; font-size: 11px; text-align: center; }
     @media (max-width: 360px) { .card { padding: 24px; } h1 { font-size: 23px; } }
   </style>
+  <link rel="stylesheet" href="image-viewer.css">
+  <script defer src="image-viewer.js"></script>
 </head>
 <body>
   <main>
@@ -45,7 +47,7 @@
     <article class="card" aria-label="小红书个人名片">
       <p class="brand">小红书 <span>rednote</span></p>
       <div class="identity">
-        <img class="avatar" src="images/rednote/avatar.jpg" width="72" height="72" alt="最棒的L的小红书头像">
+        <a href="images/rednote/avatar.jpg"><img class="avatar" src="images/rednote/avatar.jpg" width="72" height="72" alt="最棒的L的小红书头像"></a>
         <div><h1>最棒的L</h1><p class="handle">小红书号：ljs_scut</p></div>
       </div>
       <div class="bio">
@@ -64,18 +66,22 @@
       <h2 id="notes-heading">我的小红书笔记</h2>
       <p class="gallery-intro">一些学习、科研工具与日常分享。点击图片可查看原图。</p>
       <figure>
-        <a href="images/rednote/notes-1.png" target="_blank" rel="noopener noreferrer" aria-label="查看第一张笔记截图原图（新标签页）">
+        <a href="images/rednote/notes-1.png" aria-label="查看第一张笔记截图原图">
           <img src="images/rednote/notes-1.png" width="1070" height="701" loading="lazy" alt="小红书笔记截图：学习记录、Windows 工具、AI 科研与日常分享">
         </a>
         <figcaption>学习记录 · 效率工具 · AI 探索</figcaption>
       </figure>
       <figure>
-        <a href="images/rednote/notes-2.png" target="_blank" rel="noopener noreferrer" aria-label="查看第二张笔记截图原图（新标签页）">
+        <a href="images/rednote/notes-2.png" aria-label="查看第二张笔记截图原图">
           <img src="images/rednote/notes-2.png" width="1063" height="784" loading="lazy" alt="小红书笔记截图：数值分析笔记、科研阅读、学习方法与生活记录">
         </a>
         <figcaption>数值分析 · 科研阅读 · 学习与生活</figcaption>
       </figure>
     </section>
   </main>
+  <dialog class="image-viewer" aria-label="大图预览">
+    <form method="dialog"><button autofocus type="submit">← 返回</button></form>
+    <div class="image-viewer-stage"><img alt=""></div>
+  </dialog>
 </body>
 </html>
