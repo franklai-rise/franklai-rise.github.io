@@ -316,6 +316,80 @@
       text-align: justify;
     }
 
+    #research-blade-reuse .research-highlights li:last-child {
+      margin-bottom: 0;
+    }
+
+    .research-photo-stack {
+      display: grid;
+      grid-template-rows: min(43%, 178px) repeat(6, minmax(0, 1fr));
+      align-self: stretch;
+      margin-bottom: 3px;
+      isolation: isolate;
+    }
+
+    /* Each link stays in its own row while its photo lifts over earlier rows. */
+    .research-photo-stack a {
+      position: relative;
+      min-height: 0;
+      cursor: zoom-in;
+    }
+
+    .research-photo-stack img {
+      position: absolute;
+      z-index: var(--layer, calc(7 - var(--order)));
+      bottom: 0;
+      left: 0;
+      width: calc(100% - 6px);
+      height: var(--preview-height, calc(100% + 15px));
+      border: 1px solid #ddd;
+      border-radius: 15px;
+      object-fit: cover;
+      object-position: var(--subject, center);
+      background-color: #fff;
+      box-shadow: var(--photo-shadow, 0 2px 4px #0002);
+      pointer-events: none;
+      transform: translateY(var(--lift, 0px));
+      transition: height 160ms ease-out, transform 160ms ease-out, box-shadow 160ms ease-out;
+    }
+
+    .research-photo-stack a:nth-child(even) img {
+      left: 6px;
+    }
+
+    .research-photo-stack a:first-child img {
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .research-photo-stack a:focus-visible {
+      outline: none;
+      --layer: 8;
+      --preview-height: clamp(135px, 19vw, 180px);
+      --lift: -4px;
+      --photo-shadow: 0 4px 10px #0003;
+    }
+
+    .research-photo-stack a:focus-visible img {
+      outline: 2px solid var(--link);
+      outline-offset: 1px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .research-photo-stack a:hover {
+        --layer: 9;
+        --preview-height: clamp(135px, 19vw, 180px);
+        --lift: -4px;
+        --photo-shadow: 0 4px 10px #0003;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .research-photo-stack img {
+        transition: none;
+      }
+    }
+
     .tagline {
       color: var(--muted);
       font-size: 15px;
@@ -419,6 +493,12 @@
       .entry-media img {
         max-width: 260px;
         margin: 0 auto;
+      }
+
+      .research-photo-stack {
+        width: min(100%, 300px);
+        margin: 0 auto;
+        grid-template-rows: 180px repeat(6, 46px);
       }
 
       .intro-text,
@@ -593,9 +673,15 @@
     <section id="research">
       <h2 class="section-heading">Research Experience</h2>
 
-      <div class="entry">
-        <div class="entry-media">
-          <a href="images/Sys.webp"><img loading="lazy" src="images/Sys.webp" alt="Wave energy converter system design"></a>
+      <div class="entry" id="research-blade-reuse">
+        <div class="research-photo-stack" role="group" aria-label="Blade reuse project photos">
+          <a href="images/Sys.webp" style="--order: 0"><img loading="lazy" src="images/blade-reuse/cover-thumb.webp" alt="Overview of the wave energy converter system and its marine applications"></a>
+          <a href="images/blade-reuse/01-lab-setup.webp" style="--order: 1; --subject: 48% 63%"><img loading="lazy" src="images/blade-reuse/01-lab-setup-thumb.webp" alt="Connecting wires on the wave energy converter model in the laboratory"></a>
+          <a href="images/blade-reuse/02-hinge-sensor.webp" style="--order: 2; --subject: 53% 57%"><img loading="lazy" src="images/blade-reuse/02-hinge-sensor-thumb.webp" alt="Sensor at the model hinge beside a laptop showing the wiring diagram"></a>
+          <a href="images/blade-reuse/03-retired-blade.webp" style="--order: 3; --subject: 50% 53%"><img loading="lazy" src="images/blade-reuse/03-retired-blade-thumb.webp" alt="A decommissioned wind turbine blade with a cutaway in its shell"></a>
+          <a href="images/blade-reuse/04-blade-sections.webp" style="--order: 4; --subject: 52% 43%"><img loading="lazy" src="images/blade-reuse/04-blade-sections-thumb.webp" alt="Cut blade sections showing the composite layers and core"></a>
+          <a href="images/blade-reuse/05-scanning.webp" style="--order: 5; --subject: 53% 52%"><img loading="lazy" src="images/blade-reuse/05-scanning-thumb.webp" alt="Handheld scanning of a specimen with the scan visible on a nearby laptop"></a>
+          <a href="images/blade-reuse/06-testing-machine.webp" style="--order: 6; --subject: 50% 58%"><img loading="lazy" src="images/blade-reuse/06-testing-machine-thumb.webp" alt="Mechanical testing frame with a specimen held between its grips"></a>
         </div>
         <div>
           <h3 class="entry-title">High-Value Repurposing of Decommissioned Wind Blade GFRP: Materials, Joints, and Marine Applications</h3>
