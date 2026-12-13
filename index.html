@@ -421,6 +421,64 @@
       object-fit: contain;
     }
 
+    .self-study-courses {
+      margin: 0 0 14px;
+    }
+
+    .self-study-courses li {
+      margin: 6px 0;
+    }
+
+    .study-status {
+      display: inline-block;
+      margin-inline-start: 6px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: #eef4fb;
+      color: #314c70;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .study-prerequisite {
+      display: block;
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .degree-coursework {
+      border-top: 1px solid var(--light-rule);
+    }
+
+    .degree-coursework summary {
+      padding: 9px 0;
+      color: var(--link);
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .degree-coursework summary:focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+
+    .course-count {
+      margin-inline-start: 5px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .degree-coursework ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 24px;
+      margin: 0 0 12px;
+    }
+
     .footer {
       position: fixed;
       inset: auto 0 0;
@@ -502,6 +560,10 @@
         margin: 0 auto;
         grid-template-rows: 168px;
         grid-auto-rows: 72px;
+      }
+
+      .degree-coursework ul {
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .intro-text,
@@ -871,6 +933,86 @@
         <li class="award-item"><strong>Outstanding Student Union Cadre</strong>, HNU — 2021.</li>
         <li class="award-item"><strong>Outstanding Member</strong>, Basketball Association, HNU — 2020–2021.</li>
       </ol>
+    </section>
+
+    <hr>
+
+    <section id="coursework" aria-labelledby="coursework-heading">
+      <h2 class="section-heading" id="coursework-heading">Coursework &amp; Self-Study</h2>
+
+      <h3 class="publication-subheading">Independent Study</h3>
+      <ul class="self-study-courses">
+        <li>
+          <a href="https://cs229.stanford.edu/"><strong>Stanford CS229</strong> · Machine Learning</a>
+          <span class="study-status">In progress</span>
+        </li>
+        <li>
+          <a href="https://deep-learning-alchemy.github.io/"><strong>Stanford CS312</strong> · Deep Learning Alchemy</a>
+          <span class="study-status">In progress</span>
+        </li>
+        <li>
+          <a href="https://cs329z.stanford.edu/"><strong>Stanford CS329Z</strong> · Engineering AI Agents</a>
+          <span class="study-status">In progress</span>
+          <span class="study-prerequisite">NLP/LLM preparation:
+            <a href="https://web.stanford.edu/class/cs224n/">Stanford CS224N · Natural Language Processing with Deep Learning</a>
+          </span>
+        </li>
+        <li>
+          <a href="https://camlab-ethz.github.io/ai4s-course/"><strong>ETH Zürich 401-4656-21L</strong> · AI in the Sciences and Engineering</a>
+          <span class="study-status">In progress</span>
+        </li>
+        <li>
+          <a href="https://cs50.harvard.edu/x/"><strong>Harvard CS50x</strong> · Introduction to Computer Science</a>
+        </li>
+      </ul>
+
+      <details class="degree-coursework" id="graduate-coursework">
+        <summary>Graduate Coursework · SCUT <span class="course-count">8 courses</span></summary>
+        <ul>
+          <li>Theory of Elasticity and Finite Element Methods</li>
+          <li>Data Processing and Optimization Algorithms</li>
+          <li>Numerical Analysis</li>
+          <li>Structural Dynamics</li>
+          <li>Nonlinear Mechanics and Structural Analysis</li>
+          <li>Steel–Concrete Composite Structures</li>
+          <li>3D-Printed Materials and Structural Design</li>
+          <li>Introduction to Seismic Design of Structures</li>
+        </ul>
+      </details>
+
+      <details class="degree-coursework" id="undergraduate-coursework">
+        <summary>Undergraduate Coursework · Hainan University <span class="course-count">28 courses</span></summary>
+        <ul>
+          <li>Higher Mathematics A1, Part I</li>
+          <li>Python Programming</li>
+          <li>Theoretical Mechanics</li>
+          <li>Engineering Drawing II (Including CAD)</li>
+          <li>Higher Mathematics A1, Part II</li>
+          <li>Linear Algebra A1</li>
+          <li>Civil Engineering Materials</li>
+          <li>Engineering Mechanics Innovation and Practice</li>
+          <li>Mechanics of Materials</li>
+          <li>Probability and Statistics A1</li>
+          <li>MATLAB Applications</li>
+          <li>Engineering Loads and Reliability Design Principles</li>
+          <li>Fluid Mechanics</li>
+          <li>Structural Mechanics I</li>
+          <li>Soil Mechanics</li>
+          <li>Principles of Concrete Structure Design</li>
+          <li>Elasticity and Finite Element Analysis</li>
+          <li>Fundamentals of Steel Structure Design</li>
+          <li>Structural Mechanics II</li>
+          <li>Bridge Engineering</li>
+          <li>Seismic and Wind-Resistant Design of Bridges (Bilingual)</li>
+          <li>Foundation Engineering</li>
+          <li>Principles of Civil Engineering Testing</li>
+          <li>Construction Planning Design Project</li>
+          <li>Introduction to Marine Science</li>
+          <li>Durability of Engineering Structures</li>
+          <li>Concrete Structure Design B</li>
+          <li>Civil Engineering Capstone Project (Thesis)</li>
+        </ul>
+      </details>
     </section>
 
     <hr>
