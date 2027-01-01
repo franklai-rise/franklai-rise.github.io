@@ -9,7 +9,7 @@ window.builtInSounds={"grip":"data:audio/wav;base64,UklGRoYpAABXQVZFZm10IBAAAAAB
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#bd8266">
-<meta name="description" content="切换四个部位和十二件工具，试试拔取、吸附和整片揭起，收藏不同的角栓。">
+<meta name="description" content="切换四个部位和十六件工具，试试拔取、吸附和整片揭起，收藏不同的角栓。">
 <title>净肤一刻 · 微距清洁室</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTQiIGZpbGw9IiMyMTZhNjMiLz48cGF0aCBkPSJNMjEgNkMxNyAxNCA4IDIyIDggMjlhMTQgMTQgMCAwIDAgMjggMGMwLTItLjYtNC0xLjctNi4xTTE0IDI5YTggOCAwIDAgMCA3IDgiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZmlsbD0iI2I5ZmFkZCIgZD0iTTMyIDVxLjggOSA5IDEwLTggLjgtOSAxMC0xLTkuMi05LTEwIDgtMSA5LTEwWiIvPjwvc3ZnPgo=" type="image/svg+xml">
 
@@ -328,7 +328,22 @@ footer{bottom:calc(var(--bottom) + var(--deck) + var(--gap));left:50%;right:auto
 @media(max-height:550px) and (orientation:landscape){#results .result .compare{grid-row:1/8}#results .sheet button{min-height:35px;margin:0}#results .result{gap:5px 15px}}
 
 
+#quest{position:absolute;left:50%;bottom:var(--bottom);height:var(--deck);width:min(calc(100% - 20px),460px);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:9px;background:#fff9f0f5;border-radius:25px;box-shadow:0 5px 25px #48130822;padding:7px 14px 7px 7px;color:var(--ink)}
+#quest canvas{width:53px;height:53px;background:#e1f1e9;border-radius:17px}
+#quest b{font-size:15px}#quest small{display:block;color:#705a4d;font-size:12px;margin-top:3px}
+#quitQuest{margin-left:auto;color:#fff;background:#15675e;border-radius:28px;padding:12px;white-space:nowrap;font-size:13px;flex:none}
+#choices .kitGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#choices .kitGrid button{padding:6px 3px;line-height:1.22}
+#choices .kitGrid small{min-height:2.75em;font-size:12px;text-wrap:balance}
+#choices .kitGrid b{font-size:14px}
+@media(max-width:370px){#quest canvas{width:38px;height:38px}#quest b{font-size:14px}#quest small{font-size:11px}#quest{gap:6px;padding-right:8px}#quitQuest{font-size:12px;padding:10px 8px}#choices .kitGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:550px) and (orientation:landscape){#quest{width:min(66vw,390px)}#quest canvas{height:41px;width:41px}}
+#choices .entry svg{flex:none}
+#choices .list{gap:6px}#choices button.entry{padding:10px 12px}
+
+
 </style>
+
 
 
 
@@ -392,6 +407,7 @@ footer{bottom:calc(var(--bottom) + var(--deck) + var(--gap));left:50%;right:auto
     <button class="mode" id="hint" aria-label="提示"><svg><use href="#bulb"/></svg><span>提示</span></button>
   </footer>
   <section id="rack" aria-label="清洁工具"><div id="picks"></div><button id="kit" aria-label="全部工具"><svg><use href="#grid"/></svg><span>全部工具</span></button></section>
+  <div id="quest" hidden><canvas id="targetIcon"></canvas><div><b id="questName"></b><small id="questText"></small></div><button id="quitQuest">自由清理</button></div>
   <div id="loading"><span class="loadingRing"></span>正在对焦…</div>
   <section id="confirm" class="overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
     <div class="sheet">
@@ -1565,6 +1581,163 @@ for (const img of document.querySelectorAll("img[data-packed-src]")) {
 
 </script>
 <script>
+/* Small cosmetic instruments. The +x axis runs from the contact to the grip. */
+(() => {
+  'use strict';
+  const P=s=>new Path2D(s);
+  function E(x,y,r,h=r){const p=new Path2D();p.ellipse(x,y,r,h,0,0,Math.PI*2);return p}
+  function fill(c,p,col){c.fillStyle=col;c.fill(p)}
+  function pen(c,p,col,w=1){c.lineWidth=w;c.strokeStyle=col;c.stroke(p)}
+  function grad(c,x,y,u,v,stops){
+    const g=c.createLinearGradient(x,y,u,v);
+    stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g;
+  }
+  const band=(c,r,s)=>grad(c,0,-r,0,r,s);
+  const rose=['#a66752','#fac4a1','#fff8e9','#f8bb9c','#df9272','#ae6053','#fec19e','#95584d'];
+  const steel=['#737c85','#eff9ff','#a7b5c3','#606c7b','#e1e6e8','#7b7f8e'];
+  const ice=['#428cb491','#a9effcc2','#f7feffd9','#9ee8f5a1','#3e95b790','#d7f6ffba'];
+  const wood=['#9e704b','#e8be8c','#fff1c6','#f9d39c','#e6b985','#bd8550','#d8a87c'];
+  const sil=E(0,0,8);
+  function shade(c,p,blur=5,alpha=.23){
+    c.save();
+    const m=c.getTransform(),s=Math.hypot(m.a,m.b);
+    c.shadowColor='rgba(78,39,17,'+alpha+')';c.shadowOffsetY=blur*s*.74;
+    c.shadowOffsetX=blur*s*.25;c.shadowBlur=blur*s;
+    fill(c,p,'rgba(60,36,20,'+alpha+')');c.restore();
+  }
+  const tube=P('M7-2.2Q7-3.4 11-3.5L29-4Q35-4 40-7Q42-8 47-8H115V8H47Q42 8 40 7Q35 4 29 4L11 3.5Q7 3.4 7 2.2Z');
+  const pipette=P('M105-13Q105-16 108-16H130Q134-16 134-12V12Q134 16 130 16H108Q105 16 105 13Z');
+  const bulb=P('M130-10Q144-13 163-11C179-10 179 10 163 11Q144 13 130 10Z');
+  const ticks=new Path2D();
+  for(let i=0;i<8;i++){const x=50+6.5*i;ticks.moveTo(x,7.5);ticks.lineTo(x,i%2?4.1:1.9)}
+  const grooves=new Path2D();
+  for(let i=0;i<8;i++){const x=111+2.6*i;grooves.moveTo(x,-14);grooves.lineTo(x,14)}
+  function mist(c,t,icon){
+    c.save();
+    const k=icon?1.65:1+.62*t;
+    c.scale(k,k);
+    const drop=P('M10 0C6-2 5-7-.5-7C-10-7-10 7-.5 7C5 7 6 2 10 0Z');
+    shade(c,sil,2.6,.12);
+    fill(c,drop,grad(c,-4,-6,5,7,['#baf8fff2','#b3fffd9c','#40bfd4a1','#e6feffdf']));
+    pen(c,drop,'#4c8999cf',icon?1.3:.6);
+    fill(c,E(-3.4,-2.6,1.5,2),'white');fill(c,E(-.5,-4.8,.8),'#fffe');
+    c.restore();
+    c.translate(5*t,0);
+    if(icon)c.scale(1,1.34);
+    c.save();c.translate(131,0);c.scale(1-.07*t,1-.2*t);c.translate(-131,0);
+    shade(c,bulb);fill(c,bulb,band(c,12,['#477d78','#a6e1d9','#e1fffa','#b8ede6','#69ada9','#497775']));
+    pen(c,bulb,'#496461ac',.8);c.restore();
+    shade(c,tube,4,.14);
+    fill(c,tube,band(c,8,ice));pen(c,tube,'#48879dab',icon?2:.8);
+    c.save();c.clip(tube);
+    const meniscus=64+22*t;
+    fill(c,P('M6-1L31-2Q38-2 45-6H'+meniscus+'q-4 6 0 12H45Q38 2 31 2H6Z'),
+      band(c,6,['#4b92a8a8','#acfbffe8','#35b5c6ba','#9deaf388']));
+    pen(c,P('M9-2L30-2.6Q34-2 43-5.6H107'),'#fffefaed',1.5);
+    pen(c,ticks,'#394e5c99',1);fill(c,E(57,0,2),'#ffffffdf');fill(c,E(52,1,1),'#ffffffc0');
+    c.restore();
+    shade(c,pipette,4);fill(c,pipette,band(c,16,rose));
+    pen(c,grooves,'#71473333',1.2);pen(c,pipette,'#885440b0',.7);
+  }
+  const handle=P('M72-7Q106-9 168-6Q180-6 180 0Q180 6 168 6Q106 9 72 7Z');
+  const ferrule=P('M53-14Q66-12 81-7.6V7.6Q66 12 53 14Z');
+  const grains=P('M80-5C102-4 137-8 173-4M88 3Q128 1 172 3M98 5L164 4M84-2Q113 0 164-2');
+  const fan=P('M57-13Q37-16 16-43C-8-28-8 28 16 43Q37 16 57 13Z');
+  const hairs=[new Path2D(),new Path2D(),new Path2D()];
+  for(let i=0;i<=78;i++){
+    const a=(i-39)/39,p=hairs[i%3];
+    const y=42*a+Math.sin(i*21)*.53;
+    p.moveTo(56,12*a);
+    p.quadraticCurveTo(31-a*a*3,20*a,16*a*a-2.7+Math.cos(i*12)*1.37,y);
+  }
+  function brush(c,t,icon){
+    if(icon)c.scale(.95,1.24);
+    shade(c,handle);fill(c,handle,band(c,8,wood));pen(c,grains,'#995a2c3b',.66);
+    pen(c,handle,'#885628a8',icon?2:.7);
+    c.save();c.translate(56,0);c.scale(1-.12*t,1+.17*t);c.translate(-56,0);
+    shade(c,fan,5.5);
+    fill(c,fan,grad(c,0,0,57,0,['#fef6e6','#edc6a5','#be8564','#69473b','#3e2d27']));
+    fill(c,fan,band(c,43,['#6d3e2c63','#fff0c94d','#ffebc552','#b0764c33','#58342888']));
+    pen(c,fan,'#814e3bcc',icon?1.5:.7);
+    pen(c,hairs[0],'#feead490',.81);pen(c,hairs[1],'#67311367',.58);pen(c,hairs[2],'#ffeacf8c',.5);
+    c.restore();
+    fill(c,ferrule,band(c,14,rose));pen(c,ferrule,'#986248b8',.9);
+    pen(c,P('M56-13V13M59-12V12M77-8V8'),'#5f332776',1.13);
+    pen(c,P('M57-13V13M78-8V8'),'#fff0dbb8',.9);
+  }
+  const arch=P('M8-10H46C69-10 69 10 46 10H8V27H46C91 27 91-27 46-27H8Z');
+  const ribbon=P('M9-14H46C72-14 72 14 46 14H9');
+  const gloss=P('M12-24H46C84-24 84 24 46 24H12');
+  const pole=P('M3 9.4H20V27.6H3Q.8 27.6 .8 25V12Q.8 9.4 3 9.4Z');
+  function magnet(c,t,ms,icon){
+    c.scale(1.03,1-.11*t);
+    shade(c,arch,6);
+    c.save();c.translate(1.6,2.7);fill(c,arch,'#8b5145');c.restore();
+    fill(c,arch,grad(c,22,-30,58,30,rose));
+    pen(c,arch,'#714238bc',.95);
+    pen(c,ribbon,'#a24d47a1',2.2);
+    pen(c,gloss,grad(c,53,-25,45,27,['#fff8e7','#ffcfba9f','#fff7df84','#71393556']),2);
+    for (const side of [-1,1]){
+      c.save();c.scale(1,side);
+      fill(c,pole,grad(c,3,9,3,28,steel));pen(c,pole,'#514a4aad',.85);
+      pen(c,P('M3 12H19M3 25H19'),'#fffc',.92);
+      pen(c,P('M4 11V26'),'#24303b65',1.6);
+      if(t&&!icon){
+        c.globalAlpha=t*(.75+.25*Math.sin(ms*.01));
+        c.shadowColor='#fff9b4';c.shadowBlur=7;
+        pen(c,P('M1 12V25'),'#fffbd5',2.1);
+      }
+      c.restore();
+    }
+  }
+  const block=P('M-29-13Q-30-18-24-20L1-28Q5-29 10-27L27-18Q30-16 29-11L28 13Q28 18 22 20L-1 28Q-6 30-10 27L-26 18Q-30 16-29 11Z');
+  const top=P('M-28-17Q-27-19-23-20L1-28Q5-29 10-27L27-18Q30-15 24-13L-1-5Q-7-3-11-6Z');
+  const corner=P('M-5 27L-5-4M-28-17L-8-5Q-5-4-2-5L28-16');
+  const flecks=[[-22,-7,1],[-20,-3,.6],[20,12,1.35],[-12,15,2.2],[-17,16,.84],[3,-18,2],[9,-17,.7],[14,-3,1.4],[3,16,.8]];
+  function cube(c,t,ms,icon){
+    c.rotate(-.07+(icon?0:Math.sin(ms*.006)*t*.064));
+    shade(c,block,5-1.4*t,.2);
+    c.save();c.clip(block);
+    fill(c,block,grad(c,-25,-19,17,24,['#89d5f3eb','#f0fbff92','#6bcff07d','#76cde6ca']));
+    fill(c,P('M-5-4L30-16V26L-5 29Z'),grad(c,-5,-5,30,14,['#3698bf6b','#83dbf78b','#dcf7ffb0']));
+    fill(c,P('M-29 9L-9-4L-25 14L-6 27L-30 18Z'),'#fffefa6a');
+    fill(c,P('M-4 9L9 3L26-15L20 11L24 16L3 25L15 6Z'),'#f9ffff55');
+    fill(c,top,grad(c,-20,-24,18,-10,['#ecffffea','#9fdcf7da','#f4ffffe7']));
+    pen(c,corner,'#ffffffcf',2.12);
+    pen(c,P('M-25-12L-25 9Q-24 13-21 14L-14 18M24-10L23 9M-2 24L18 17M-18-17L1-23'),'#f3ffffff',1.9);
+    pen(c,P('M-19-10L-13 5L-15 7M-13 5L-9 9M8-5L15-10L14-13M-2 19L10 13L15 13'),'#fff9',.72);
+    for(const [x,y,r] of flecks){const p=E(x,y,r);fill(c,p,'#b9ecffca');pen(c,p,'#efffffed',.78)}
+    c.restore();
+    pen(c,block,'#508eabbf',icon?1.9:1.1);
+    pen(c,P('M-28 0L-28-13Q-28-18-24-19L3-27M28-9L27 13Q27 17 22 19L-2 27'),'#e4ffffe8',1.17);
+  }
+  function draw(c,id,angle,t,time,icon){
+    c.lineJoin='round';c.lineCap='round';
+    if(id==='cube'){cube(c,t,time,icon);return}
+    c.rotate(angle);
+    if(id==='mist')mist(c,t,icon);
+    else if(id==='brush')brush(c,t,icon);
+    else if(id==='magnet')magnet(c,t,time,icon);
+  }
+  window.drawExtra=(c,id,x,y,angle=.76,scale=1,press=0,time=0)=>{
+    if(!(scale>0))return;
+    c.save();
+    try{c.translate(x,y);c.scale(scale,scale);draw(c,id,angle,Math.min(1,Math.max(0,press)),time,false)}
+    finally{c.restore()}
+  };
+  const icons={mist:[5,35,-.785,.246],brush:[10,10,.785,.23],magnet:[10.1,10.1,.785,.441],cube:[20,20,0,.586]};
+  window.drawExtraIcon=(c,id,size)=>{
+    const spec=icons[id];if(!spec||!(size>0))return;
+    c.save();
+    try{
+      c.clearRect(0,0,size,size);c.scale(size/40,size/40);
+      const [x,y,a,k]=spec;c.translate(x,y);c.scale(k,k);draw(c,id,a,.1,0,true);
+    }finally{c.restore()}
+  };
+})();
+
+</script>
+<script>
 (() => {
 'use strict';
 const tools={
@@ -1579,11 +1752,15 @@ const tools={
   wand:['导出仪','按住蓄能，释放光波','wave','清洁波从中心向周围扩散'],
   pad:['清洁棉','划过皮肤，轻轻擦掉','wipe','从任意方向划过，擦掉一小片'],
   roller:['玉滚轮','长滑滚动，成排清理','roll','划得越远，滚过的范围越大'],
+  mist:['滴管','轻按蓄水，等水滴落下','ripple','水珠落下，向周围荡出一圈涟漪'],
+  brush:['扇形刷','横扫一排，拂走角栓','fan','沿着刷毛划过的方向扫走一排'],
+  magnet:['磁吸夹','按住中心，吸起同类','magnetic','吸走附近与目标同种的角栓'],
+  cube:['冰晶块','来回打磨，留下冰雾','ice','打圈或来回滑动，清除擦过的角栓'],
   patch:['水凝贴','长按贴合，等它弹起','patch','吸附圆形区域，揭开后自动收集']
 };
 const places={skin:'鼻尖',chin:'下巴',cheek:'脸颊',brow:'眉间'};
 const kinds={black:'小黑头',white:'小白头',deep:'深层角栓',amber:'琥珀油脂',hair:'卷毛角栓',pearl:'珍珠角栓'};
-const modes={free:'自由清理',journey:'闯关',timed:'限时挑战',daily:'每日一局',endless:'无限解压'};
+const modes={free:'自由清理',journey:'闯关',timed:'限时挑战',daily:'每日一局',endless:'无限解压',treasure:'珍珠寻宝',memory:'闪记挑战'};
 const stages=[
   ['初试镊子','skin','tweeze',8,'black'],
   ['柔软云朵','chin','foam',18,'white'],
@@ -1596,11 +1773,17 @@ const stages=[
   ['横扫眉间','brow','scraper',34,'hair'],
   ['珍珠捕手','cheek','swabs',16,'pearl'],
   ['水润一刻','chin','patch',36,'amber'],
-  ['焕然一新','skin','pad',42,'pearl']
+  ['焕然一新','skin','pad',42,'pearl'],
+  ['水滴涟漪','cheek','mist',34,'white'],
+  ['顺风拂过','chin','brush',38,'hair'],
+  ['同类相吸','brow','magnet',31,'amber'],
+  ['冰晶收尾','skin','cube',48,'deep']
 ];
+const extra=new Set(['mist','brush','magnet','cube']);
 const care=new Set(['squeeze','swabs','wand','patch']);
 function render(id,c,x,y,angle,scale,press,time){
-  if(id==='tweeze')window.drawTweezers(c,x,y,angle,scale,press);
+  if(extra.has(id))window.drawExtra(c,id,x,y,angle,scale,press,time);
+  else if(id==='tweeze')window.drawTweezers(c,x,y,angle,scale,press);
   else (care.has(id)?window.drawCare:window.drawImplement)(c,id,x,y,angle,scale,press,time);
 }
 function icon(id,canvas) {
@@ -1608,6 +1791,7 @@ function icon(id,canvas) {
   const c=canvas.getContext('2d');
   c.scale(2,2);
   if(kinds[id])window.follicle.sample(c,id,sz/2);
+  else if(extra.has(id))window.drawExtraIcon(c,id,sz/2);
   else if(care.has(id))window.drawCareIcon(c,id,sz/2);
   else window.drawToolIcon(c,id,sz/2);
 }
@@ -1919,9 +2103,11 @@ const {tools,places,kinds,modes,stages,layout,icon,day,render}=window.catalog;
 const ids=Object.keys(tools),zones=Object.keys(places);
 const pics={skin:face.src};
 for(const k of zones.slice(1))pics[k]=window.builtInPhotos?.[k+'.webp']||k+'.webp';
+const questMode=()=>mode==='treasure'||mode==='memory';
+let misses=0,helpers=0;
 let seed=1,n=24,zone='skin',tool='tweeze',mode='free',stage=0,wave=1;
 let stats={total:0,counts:{},clears:0,best:0,chain:0,completed:[],days:[],used:{},places:{}};
-let pref={density:24,power:1,detail:1,volume:.8,auto:true,rare:'mix'};
+let pref={toolScale:1,reach:1,density:24,power:1,detail:1,volume:.8,auto:true,rare:'mix'};
 try{
  Object.assign(stats,JSON.parse(localStorage.getItem('studio-stats')||'{}'));
  Object.assign(pref,JSON.parse(localStorage.getItem('studio-settings')||'{}'));
@@ -1977,9 +2163,9 @@ function notify(text,duration=1450){
   timer=setTimeout(()=>$('notice').classList.remove('show'),duration);
 }
 function tip(text){$('tip').textContent=text}
-function neutral(){tip(done===n?'清理完成':tools[tool][1])}
+function neutral(){tip(done===n?'清理完成':mode==='memory'?'点出刚才亮起的位置':mode==='treasure'?'只夹珍珠，向上轻拉':tools[tool][1])}
 function tickLabel(){
- const c=$('clock'); c.hidden=mode==='free'; c.classList.toggle('hot',mode==='timed'&&timeLeft<=10000);
+ const c=$('clock'); c.hidden=mode==='free'||questMode(); c.classList.toggle('hot',mode==='timed'&&timeLeft<=10000);
  c.textContent=mode==='timed'?(clockStarted?'剩余 ':'准备 ')+Math.ceil(timeLeft/1000)+' 秒':mode==='journey'?'第 '+(stage+1)+' 关 · '+stages[stage][0]:mode==='endless'?'第 '+wave+' 轮':mode==='daily'?'今日 · '+(day()%10000).toString().padStart(4,'0'):'';
 }
 function tick(){
@@ -2005,7 +2191,7 @@ function resize(){
   w=box.width;h=box.height;dpr=Math.min(2.5,devicePixelRatio||1,Math.sqrt(5300000/(w*h)));
   const landscape=h<550&&w>h;
   const lo=landscape?53:document.querySelector('.quick').getBoundingClientRect().bottom+10;
-  const hi=landscape?$('rack').getBoundingClientRect().top-5:document.querySelector('footer').getBoundingClientRect().top-9;
+  const hi=landscape?$(questMode()?'quest':'rack').getBoundingClientRect().top-5:document.querySelector('footer').getBoundingClientRect().top-9;
   const space=Math.max(160,hi-lo);
   size=Math.min(Math.max(w*1.01,Math.min(h*1.2,w*1.55)),h*1.76,space*2.85);
   left=(w-.985*size)/2;top=(lo+hi)*.5-.48*size;
@@ -2037,9 +2223,27 @@ function makeRound(nextWave=false){
   if(mode==='journey'){const def=stages[stage];zone=def[1];tool=def[2];n=def[3];featured=def[4];seed=170919+stage*77}
   if(mode==='timed'){n=48;featured=null}
   if(mode==='endless'){n=Math.min(56,16+wave*4);if(nextWave)zone=zones[(zones.indexOf(zone)+1)%4]}
+  misses=0;helpers=0;
+  if(questMode()){
+    n=mode==='treasure'?6:5;tool='tweeze';featured=null;
+    setText('questName',mode==='treasure'?'找出 6 颗珍珠角栓':'记住 5 个光圈的位置');
+    setText('questText',mode==='treasure'?'乳白、圆润，比普通白头更大':'点错时会再次亮起，也可点提示');
+    icon(mode==='treasure'?'pearl':'black',$('targetIcon'));
+  }
+  $('rack').hidden=questMode();$('quest').hidden=!questMode();
+  document.querySelector('.progress .label').textContent=questMode()?'已找到':'已清理';
   setText('placeName',places[zone]);setText('modeName',mode==='journey'?'第 '+(stage+1)+' 关':modes[mode]);
   setText('got',Object.keys(stats.counts).length+'/6');tickLabel();drawRack();
-  const list=layout(zone,n,seed,featured);
+  const list=layout(zone,mode==='treasure'?32:mode==='memory'?18:n,seed,featured);
+  if(questMode()){
+    const order=list.map(p=>[p,Math.random()]).sort((a,b)=>a[1]-b[1]);
+    for(const [i,[p]] of order.entries()){
+      p.goal=i<n;
+      if(mode==='memory'){p.kind='black';p.radius=1.06;p.depth=.36}
+      else if(p.goal){p.kind='pearl';p.radius=1.63}
+      else if(p.kind==='pearl')p.kind='amber';
+    }
+  }
   for(const [i,p] of list.entries()){
     const el=document.createElement('button');p.el=el;
     el.type='button';el.className='pore';el.setAttribute('aria-label','第 '+(i+1)+' 颗'+kinds[p.kind]+'，回车清理');
@@ -2047,11 +2251,12 @@ function makeRound(nextWave=false){
     el.addEventListener('focus',()=>{if(el.matches(':focus-visible')&&!p.gone&&!action){focus=p;hover=null;draw(performance.now())}});
     area.appendChild(el);
   }
-  nodes=list;focus=nodes[0];updateCount();neutral();w=0;modal(false);
+  nodes=list;focus=questMode()?null:nodes[0];updateCount();neutral();w=0;modal(false);
   const source=pics[zone];
   function reveal(){
     if(!face.naturalWidth){fail();return}
     frame.style.setProperty('--photo','url("'+face.src+'")');loadingRound=false;resize();$('loading').hidden=true;
+    if(mode==='memory')flashGoals(2600);
     if(mode==='journey')notify('本关使用'+tools[tool][0],1100);
   }
   if(face.getAttribute('src')!==source && face.src!==source){
@@ -2070,6 +2275,7 @@ function nearest(x,y,range,available=nodes){
   }return best;
 }
 function autoNext(from){
+  if(questMode())return null;
   const remaining=nodes.filter(p=>!p.gone);
   if(!remaining.length)return null;
   return from?nearest(from.x,from.y,Infinity,remaining):remaining[0];
@@ -2081,12 +2287,12 @@ function setFocus(p){
   hud.hidden=!p;
   if(p){hud.style.left=p.x+'px';hud.style.top=p.y+'px'}
 }
-function toolSize(id){return id==='tweeze'?clamp(scale*1.24,1.1,2.25):clamp(scale*.88,.77,1.52)}
+function toolSize(id){return (pref.toolScale||1)*(id==='tweeze'?clamp(scale*1.24,1.1,2.25):clamp(scale*.88,.77,1.52))}
 function angleAt(p){return p.u>.604?2.42:.742}
 function idleTool(p){
-  if(!p)return;
+  if(!p||mode==='memory')return;
   const a=angleAt(p);
-  const pad=({tweeze:p.r+6,loop:0,vacuum:19,scraper:16,strip:57,foam:39,roller:30,pad:51,wand:24,patch:59,squeeze:0,swabs:0})[tool]*clamp(scale,.82,1.44);
+  const pad=({tweeze:p.r+6,loop:0,vacuum:19,scraper:16,strip:57,foam:39,roller:30,pad:51,wand:24,patch:59,squeeze:0,swabs:0,mist:6,brush:24,magnet:24,cube:46})[tool]*clamp(scale,.82,1.44);
   ctx.save();ctx.globalAlpha=['strip','patch','pad','foam'].includes(tool)?.72:1;
   render(tool,ctx,p.x+Math.cos(a)*pad,p.y+Math.sin(a)*pad,a,toolSize(tool),.06,performance.now());ctx.restore();
 }
@@ -2133,7 +2339,7 @@ function draw(now){
     if(showAll>now){
       ctx.save();ctx.strokeStyle='#fffcf6';ctx.lineWidth=2;ctx.shadowColor='#4d1e0d88';ctx.shadowBlur=5;
       ctx.globalAlpha=clamp((showAll-now)/350);
-      for(const p of nodes) if(!p.gone&&p!==anchor){arc(p.x,p.y,p.r+9);ctx.stroke()}
+      for(const p of nodes) if(!p.gone&&p.goal!==false&&(questMode()||p!==anchor)){arc(p.x,p.y,p.r+9);ctx.stroke()}
       ctx.restore();needDraw();
     }
     idleTool(anchor);
@@ -2208,7 +2414,7 @@ function drawDevice(a,now){
   const t=going?1:a.pull*(1-ease(k)),sizeK=toolSize(a.id),angle=angleAt(p);
   const press=['press','pinch','suck'].includes(a.gesture),shift=going?ease(k)*24:0;
   let x=p.x,y=p.y;
-  if(['sweep','scrub','wipe','roll'].includes(a.gesture)){x=a.cx;y=a.cy}
+  if(['sweep','scrub','wipe','roll','ice','fan'].includes(a.gesture)){x=a.cx;y=a.cy}
   if(!going){
     if(press){
       const by=p.y-p.r*t,ty=by-t*p.r*(a.gesture==='suck'?4:3.1);
@@ -2223,6 +2429,22 @@ function drawDevice(a,now){
     const radius=range(a);
     ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#b6ffff25';ctx.strokeStyle='#fdfaf3c7';ctx.setLineDash([4,4]);ctx.lineWidth=1.4;
     ctx.beginPath();ctx.ellipse(0,0,radius,a.gesture==='peel'?radius*.6:radius,0,0,tau);ctx.stroke();ctx.fill();ctx.restore();
+  }
+  if(a.id==='mist'||a.id==='magnet'){
+    const r=range(a),m=a.id==='magnet';
+    ctx.save();ctx.lineWidth=1.8;ctx.strokeStyle=m?'#fff1a8':'#ceffff';ctx.fillStyle=m?'#ffda9740':'#a9faff2e';
+    if(m){
+      for(const q of nodes)if(q!==p&&!q.gone&&q.kind===p.kind&&Math.hypot(q.x-p.x,q.y-p.y)<r){
+        arc(q.x,q.y,q.r+4);ctx.stroke();
+        const u=(t*1.75+q.seed)%1;ctx.beginPath();ctx.arc(q.x+(p.x-q.x)*u,q.y+(p.y-q.y)*u,2,0,tau);ctx.fillStyle='#fff2b3';ctx.fill();
+      }
+    }else for(const f of [0,.28,.55]){const u=clamp((t-f)/(1-f));ctx.globalAlpha=1-u*.75;arc(p.x,p.y,1+u*r);ctx.stroke();ctx.fill()}
+    ctx.restore();
+  }
+  if(a.id==='cube'){
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=range(a)*1.65;ctx.strokeStyle='#c1faff55';ctx.beginPath();
+    for(const [tx,ty] of a.path)ctx.lineTo(tx,ty);ctx.stroke();
+    for(let i=0;i<a.path.length;i+=2){const [tx,ty]=a.path[i],py=ty+Math.sin(i*63)*16;ctx.lineWidth=1;ctx.strokeStyle='#e9feff';ctx.beginPath();ctx.moveTo(tx-3,py);ctx.lineTo(tx+3,py);ctx.moveTo(tx,py-3);ctx.lineTo(tx,py+3);ctx.stroke()}ctx.restore();
   }
   if(a.id==='foam'){
     for(let i=0;i<32*t;i++){
@@ -2251,7 +2473,7 @@ function drawDevice(a,now){
   if(going||back||age<130||a.hold||a.mode==='key')needDraw();
 }
 function range(a) {
-  return ({peel:83,patch:57,wave:64,suck:40,sweep:28,scrub:37,roll:30,wipe:26}[a.gesture]||1)*clamp(size/650,.78,2)*pref.power;
+  return ({ripple:69,fan:35,magnetic:115,ice:31,peel:83,patch:57,wave:64,suck:40,sweep:28,scrub:37,roll:30,wipe:26}[a.gesture]||1)*clamp(size/650,.78,2)*pref.power*(pref.reach||1);
 }
 function brushDistance(x,y,a,b) {
   const dx=b[0]-a[0],dy=b[1]-a[1],r=clamp(((x-a[0])*dx+(y-a[1])*dy)/Math.max(.001,dx*dx+dy*dy));
@@ -2262,27 +2484,41 @@ function collect(a){
   return nodes.filter(q=>{
     if(q.gone)return false;
     if(q===p)return true;
-    if(['sweep','wipe','roll','scrub'].includes(a.gesture)){
+    if(a.gesture==='magnetic')return q.kind===p.kind&&Math.hypot(p.x-q.x,p.y-q.y)<r;
+    if(['sweep','wipe','roll','scrub','fan','ice'].includes(a.gesture)){
       return a.path.some((b,i)=>i&&brushDistance(q.x,q.y,a.path[i-1],b)<r);
     }
-    if(['suck','peel','wave','patch'].includes(a.gesture))
+    if(['suck','peel','wave','patch','ripple'].includes(a.gesture))
       return Math.hypot(p.x-q.x,(p.y-q.y)*(a.gesture==='peel'?1.66:1))<r;
     return false;
   });
 }
+function flashGoals(ms=2050){
+  clearTimeout(hintTimer);showAll=performance.now()+ms;
+  tip(mode==='memory'?'记住白圈位置':'白圈里的就是珍珠');
+  hintTimer=setTimeout(neutral,ms);needDraw();
+}
 function start(p,x,y,state){
   if(!p||p.gone||ended||paused||loadingRound||action?.mode==='grab')return;
+  if(questMode()&&p.goal===false){
+    misses++;streak=0;pointer=null;area.classList.remove('grabbing');
+    if(mode==='memory'){notify('再看一眼，再试试');flashGoals(1600)}
+    else notify('这是'+kinds[p.kind]+'，找大颗的乳白色珍珠');
+    return;
+  }
+  if(mode==='memory'){state='key';pointer=null;area.classList.remove('grabbing')}
   const now=performance.now();showAll=0;clearTimeout(hintTimer);$('notice').classList.remove('show');
   if(!clockStarted){clockStarted=true;previous=now}
   hover=null;focus=null;
   const gesture=tools[tool][2];
-  const duration=({loop:330,squeeze:420,swabs:330,vacuum:360,patch:515,wand:570})[tool];
+  const duration=({mist:490,magnet:540,loop:330,squeeze:420,swabs:330,vacuum:360,patch:515,wand:570})[tool];
   const hold=duration?(duration+145*p.depth)/Math.sqrt(pref.power):0;
   action={mode:state,p,x,y,cx:p.x,cy:p.y,travel:0,id:tool,gesture,hold,pull:0,horiz:0,start:now,path:[[p.x,p.y]],
     distance:Math.min(h*.17,(43+p.depth*36)*clamp(scale,.86,1.2))/Math.sqrt(pref.power)};
   unlock();
+  if(mode==='memory'){release(now);action=null;neutral();repaint();effects.push({p,born:now,id:'patch'});needDraw();return}
   const current=action;
-  const name=({vacuum:'suction',foam:'wash',roller:'wash',pad:'wash',wand:'suction',strip:'grip'})[tool]||'grip';
+  const name=({magnet:'suction',mist:'wash',brush:'wash',cube:'wash',vacuum:'suction',foam:'wash',roller:'wash',pad:'wash',wand:'suction',strip:'grip'})[tool]||'grip';
   const play=()=>sound(name,rand(.95,1.08),name==='grip'?.5:.37);
   if(sounds[name])play();else if(!muted)setTimeout(()=>{if(current===action)play()},75);
   repaint();tip(hold?'按住，等绿圈合拢':tools[tool][1]);needDraw();
@@ -2336,7 +2572,7 @@ function move(e){
   }
   if(pointer!==e.pointerId||paused||ended)return;
   const a=action;
-  if(['scraper','roller','pad'].includes(tool)&&(!a||a.mode==='out')&&done<n&&e.type==='pointermove'){
+  if(['scraper','roller','pad','brush'].includes(tool)&&(!a||a.mode==='out')&&done<n&&e.type==='pointermove'){
     const q=nearest(e.clientX,e.clientY,clamp(scale*26,21,43));
     if(q){start(q,e.clientX,e.clientY,'grab');action.pull=1;release(performance.now())}
     return;
@@ -2355,8 +2591,8 @@ function move(e){
   switch(a.gesture){
     case 'pull':a.pull=clamp((dy-2)/a.distance);break;
     case 'peel':a.pull=clamp((dy-2)/55);break;
-    case 'sweep':a.pull=clamp(Math.abs(dx)/52);break;
-    case 'scrub':a.pull=clamp(a.travel/90);break;
+    case 'fan':case 'sweep':a.pull=clamp(Math.abs(dx)/52);break;
+    case 'ice':case 'scrub':a.pull=clamp(a.travel/90);break;
     case 'roll':a.pull=clamp(Math.hypot(dx,dy)/57);break;
     case 'wipe':a.pull=clamp(a.travel/43);break;
   }
@@ -2368,7 +2604,7 @@ area.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0||pointer!==null||done>=n||loadingRound||paused||ended)return;
   e.preventDefault();unlock();second=null;
   const p=nearest(e.clientX,e.clientY,clamp(.047*size,28,64));
-  if(!p){if(!action){focus=autoNext();hover=null;tip('从圈内开始操作');draw(performance.now());clearTimeout(hintTimer);hintTimer=setTimeout(neutral,1800)}return}
+  if(!p){if(questMode()){neutral();return}if(!action){focus=autoNext();hover=null;tip('从圈内开始操作');draw(performance.now());clearTimeout(hintTimer);hintTimer=setTimeout(neutral,1800)}return}
   pointer=e.pointerId;try{area.setPointerCapture(pointer)}catch{}
   area.classList.add('grabbing');start(p,e.clientX,e.clientY,'grab');
 });
@@ -2394,12 +2630,13 @@ $('zoom').onclick=()=>{
 };
 $('hint').onclick=()=>{
   if(!ready||done===n||action?.mode==='grab')return;
+  if(questMode()){helpers++;flashGoals();return}
   hover=null;focus=autoNext();showAll=performance.now()+2350;tip('从圈出的地方开始');needDraw();
   clearTimeout(hintTimer);hintTimer=setTimeout(neutral,2400);
 };
 function modal(opened){
   paused=opened;previous=performance.now();
-  for(const el of [area,document.querySelector('header'),document.querySelector('footer'),document.querySelector('.quick'),$('rack')]){
+  for(const el of [area,document.querySelector('header'),document.querySelector('footer'),document.querySelector('.quick'),$('rack'),$('quest')]){
     if(opened)el.setAttribute('inert','');else el.removeAttribute('inert');
   }
 }
@@ -2462,7 +2699,7 @@ $('close').onclick=closePanel;
 $('panel').onclick=e=>{if(e.target===$('panel'))closePanel()};
 const selected=b=>b?'selected':'';
 $('kit').onclick=()=>{
-  const instructions=mode==='journey'?'本关指定使用'+tools[tool][0]+'。切到自由清理，可任选工具。':'点选工具就能直接使用。每件工具都有不同的手势。';
+  const instructions=mode==='journey'?'本关指定使用'+tools[tool][0]+'。切到自由清理，可任选工具。':'16 件工具任选，点一下切换。';
   openPanel('工具箱','<p>'+instructions+'</p><div class="grid kitGrid">'+ids.map(id=>'<button data-tool="'+id+'" class="'+selected(tool===id)+'" title="'+tools[id][3]+'">'+picture(id)+'<b>'+tools[id][0]+'</b><small>'+tools[id][1]+'</small></button>').join('')+'</div>',$('kit'));
 };
 $('places').onclick=()=>{
@@ -2474,36 +2711,38 @@ $('places').onclick=()=>{
 };
 $('modes').onclick=()=>{
   const info={
-    free:['shine','任选工具和部位，不限时。数量可在设置里调节。'],
-    journey:['grid','12 个小关卡，每关用一件指定工具。已过 '+stats.completed.length+' 关。'],
-    timed:['refresh','45 秒清理 48 颗，第一次触碰时开始。最佳 '+stats.best+' 颗。'],
-    daily:['book','每天一张固定布局，和朋友试试同一局。'+(stats.days.includes(day())?'今天已完成。':'')],
-    endless:['faceicon','每轮换一个部位，逐渐加密，清完自动接着玩。']
+    free:['shine','任选部位和工具，不限时，数量可调。'],
+    journey:['grid','每关用一种工具，已过 '+stats.completed.length+' / 16 关。'],
+    treasure:['glass','用镊子从 32 颗中挑出 6 颗珍珠。'],
+    memory:['bulb','白圈消失后，凭记忆点出 5 个位置。'],
+    timed:['refresh','45 秒清理 48 颗，最佳 '+stats.best+' 颗。'],
+    daily:['book','每天更新，和朋友挑战同一局。'+(stats.days.includes(day())?'今天已完成。':'')],
+    endless:['faceicon','每轮换个部位，清完自动进入下一轮。']
   };
   openPanel('选择玩法','<p>切换清理玩法会重新开局。舒缓护理可随时返回。</p><div class="list"><button data-spa="1" class="entry spaEntry">'+svg('shine')+'<div>舒缓护理<small>喷洒水雾、涂上凝胶，再慢慢揭开软膜。</small></div></button>'+Object.keys(modes).map(id=>'<button data-mode="'+id+'" class="entry '+selected(mode===id)+'">'+svg(info[id][0])+'<div>'+modes[id]+'<small>'+info[id][1]+'</small></div></button>').join('')+'</div>',$('modes'));
 };
 function stagesList(){
-  openPanel('十二间护理室','<p>每一关限用一种工具。可按顺序挑战，也可任选一关。</p><div class="grid">'+stages.map(([name,k,id,num],j)=>'<button data-stage="'+j+'" class="'+selected(stats.completed.includes(j))+'">'+picture(id)+'<b>'+(j+1)+'. '+name+'</b><small>'+places[k]+' · '+num+' 颗'+(stats.completed.includes(j)?' ✓':'')+'</small></button>').join('')+'</div>');
+  openPanel('十六间护理室','<p>每一关限用一种工具。可按顺序挑战，也可任选一关。</p><div class="grid">'+stages.map(([name,k,id,num],j)=>'<button data-stage="'+j+'" class="'+selected(stats.completed.includes(j))+'">'+picture(id)+'<b>'+(j+1)+'. '+name+'</b><small>'+places[k]+' · '+num+' 颗'+(stats.completed.includes(j)?' ✓':'')+'</small></button>').join('')+'</div>');
 }
 $('album').onclick=()=>{
   const entries=[['护理初体验','完成喷雾、涂膜和揭膜',stats.spa>0],['第一份收获','完成 1 局',stats.clears>=1],['一片带走','一次清理 5 颗',stats.batch>=5],['手感正好','达成 12 连击',stats.chain>=12],
     ['集齐六种','收集 6 类样本',Object.keys(stats.counts).length===6],['全区护理','完成 4 个部位',Object.keys(stats.places).length>=4],
-    ['工具达人','用过 12 种工具',Object.keys(stats.used).length>=12],['争分夺秒','限时清理 35 颗',stats.best>=35],['百里挑一','累计清理 100 颗',stats.total>=100],['全能护理师','完成所有关卡',stats.completed.length>=12]];
+    ['工具达人','用过 16 种工具',Object.keys(stats.used).length>=ids.length],['争分夺秒','限时清理 35 颗',stats.best>=35],['百里挑一','累计清理 100 颗',stats.total>=100],['全能护理师','完成所有关卡',stats.completed.length>=stages.length],['火眼金睛','寻宝不点错、不看提示',!!stats.perfectTreasure],['过目不忘','闪记不点错、不看提示',!!stats.perfectMemory]];
   const grid=Object.entries(kinds).map(([id,label])=>'<div class="sample '+(stats.counts[id]?'':'locked')+'">'+picture(id)+'<b>'+label+'</b><small>'+(stats.counts[id]?'已收集 '+stats.counts[id]+' 颗':'未发现')+'</small></div>').join('');
   openPanel('我的图鉴','<div class="stripe"><span>累计 <b>'+stats.total+'</b> 颗</span><span>完成 <b>'+stats.clears+'</b> 局</span><span>最高 <b>'+stats.chain+'</b> 连击</span></div><div class="grid">'+grid+'</div><h3>成就 · '+entries.filter(b=>b[2]).length+' / '+entries.length+'</h3>'+entries.map(([title,desc,ok])=>'<div class="badge '+(ok?'unlocked':'')+'"><strong>'+title+'</strong><span>'+(ok?'已达成 ✓':desc)+'</span></div>').join('')+'<p style="margin-top:16px">记录保存在当前浏览器。更换设备或清除网站数据后不会同步。</p>',$('album'));
 };
 $('tune').onclick=()=>{
   const rangeInput=(id,label,min,max,step)=>'<label for="'+id+'">'+label+'<output id="'+id+'Val"></output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+pref[id]+'">';
-  openPanel('游戏设置',rangeInput('density','自由清理数量',12,72,6)+rangeInput('power','工具力度',.8,1.6,.1)+rangeInput('detail','角栓大小',.8,1.5,.1)+rangeInput('volume','音效音量',0,1,.1)+
+  openPanel('游戏设置',rangeInput('density','自由清理数量',12,72,6)+rangeInput('power','工具力度',.8,1.6,.1)+rangeInput('detail','角栓大小',.8,1.5,.1)+rangeInput('toolScale','工具显示大小',.7,1.4,.1)+rangeInput('reach','成片清理范围',.6,1.6,.1)+rangeInput('volume','音效音量',0,1,.1)+
   '<label>最后三颗自动提示<input id="auto" type="checkbox" '+(pref.auto?'checked':'')+'></label><label>自由清理偏好<select id="rare"><option value="mix">均衡分布</option>'+Object.entries(kinds).map(([id,name])=>'<option value="'+id+'">'+name+'偏多</option>').join('')+'</select></label>'+
   '<p style="margin:12px 0">切换数量或类型会新开自由局。音量和显示设置可在本局调整。</p><button class="primary" id="saveOptions">保存设置</button>',$('tune'));
   $('rare').value=pref.rare;
-  for(const id of ['density','power','detail','volume']){
+  for(const id of ['density','power','detail','toolScale','reach','volume']){
     const el=$(id);el.oninput=()=>setText(id+'Val',id==='density'?el.value+' 颗':Math.round(+el.value*100)+'%');el.oninput();
   }
   $('saveOptions').onclick=()=>{
     const reset=+$('density').value!==pref.density||pref.rare!==$('rare').value;
-    for(const id of ['density','power','detail','volume'])pref[id]=+$(id).value;
+    for(const id of ['density','power','detail','toolScale','reach','volume'])pref[id]=+$(id).value;
     pref.auto=$('auto').checked;pref.rare=$('rare').value;
     persist();closePanel();if(reset){mode='free';makeRound()}else{w=0;resize()}notify('设置已保存');
   };
@@ -2531,6 +2770,7 @@ function ritual(){
   }});
 }
 $('ritual').onclick=ritual;
+$('quitQuest').onclick=()=>{mode='free';makeRound()};
 function results(){
   if(ended)return;
   ended=true;pointer=null;action=null;focus=null;hover=null;setFocus(null);lens.hidden=true;
@@ -2538,16 +2778,17 @@ function results(){
   const success=done===n;
   if(success){stats.clears++;stats.places[zone]=(stats.places[zone]||0)+1;
     if(mode==='journey'&&!stats.completed.includes(stage))stats.completed.push(stage);
+    if(questMode()&&!misses&&!helpers)stats[mode==='memory'?'perfectMemory':'perfectTreasure']=true;
     if(mode==='daily'&&!stats.days.includes(day()))stats.days.push(day());
   }
   if(mode==='timed')stats.best=Math.max(stats.best,done);
   persist();
   if(mode==='endless'){wave++;makeRound(true);notify('继续第 '+wave+' 轮 · '+places[zone]);return}
   modal(true);$('results').hidden=false;
-  setText('resultTitle',!success?'时间到':mode==='journey'?'第 '+(stage+1)+' 关完成':mode==='daily'?'今日任务完成':'清理完成');
-  setText('summary','已清理 '+done+' / '+n+' 颗 · 最高 '+roundChain+' 连击'+(mode==='timed'?' · 最佳 '+stats.best+' 颗':''));
+  setText('resultTitle',!success?'时间到':mode==='journey'?'第 '+(stage+1)+' 关完成':mode==='daily'?'今日任务完成':mode==='treasure'?'珍珠全部找到':mode==='memory'?'闪记挑战完成':'清理完成');
+  setText('summary',questMode()?('找到 '+done+' 颗 · 点错 '+misses+' 次 · 提示 '+helpers+' 次'):'已清理 '+done+' / '+n+' 颗 · 最高 '+roundChain+' 连击'+(mode==='timed'?' · 最佳 '+stats.best+' 颗':''));
   setText('ritual','舒缓护理');$('ritual').hidden=!success;
-  $('advance').hidden=mode!=='journey';setText('advance',stage===11?'返回关卡选择':'下一关 · '+stages[(stage+1)%12][0]);
+  $('advance').hidden=mode!=='journey';setText('advance',stage===stages.length-1?'返回关卡选择':'下一关 · '+stages[(stage+1)%stages.length][0]);
   $('loot').innerHTML=Object.keys(found).filter(k=>found[k]).map(k=>'<span title="'+kinds[k]+'">'+picture(k)+found[k]+'</span>').join('');
   paintIcons($('loot'));
   const a=$('before'),b=$('after');
@@ -2563,7 +2804,7 @@ function results(){
 function compare(){document.querySelector('.compare').style.setProperty('--split',$('split').value+'%')}
 $('split').addEventListener('input',compare);
 $('advance').onclick=()=>{
-  if(stage===11){mode='free';tool='tweeze';makeRound();stagesList();return}
+  if(stage===stages.length-1){mode='free';tool='tweeze';makeRound();stagesList();return}
   stage++;makeRound();
 };
 function boot(){
