@@ -1715,6 +1715,29 @@ recoat.addEventListener('pointerup',e=>{
 });
 recoat.onclick=e=>{if(e.detail===0||performance.now()-lastTouch>550)reset()};
 $('again').onclick=()=>reset();
+// Some mobile browsers omit click for a tap immediately following a swipe.
+// Let normal taps and keyboard actions run first, then retry only the missed touch.
+for(const b of document.querySelectorAll('#hud button:not(#renew)')){
+ let touch=null,timer=0,synthetic=-1000;
+ b.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='touch'&&e.isPrimary)touch={x:e.clientX,y:e.clientY,id:e.pointerId}
+ });
+ b.addEventListener('pointercancel',()=>{touch=null});
+ b.addEventListener('pointerup',e=>{
+   if(!touch||touch.id!==e.pointerId)return;
+   const start=touch;touch=null;
+   if(magnitude(e.clientX-start.x,e.clientY-start.y)>12)return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>{
+    if(document.elementFromPoint(start.x,start.y)?.closest('button')!==b)return;
+    synthetic=performance.now();b.click()
+   },85)
+ });
+ b.addEventListener('click',e=>{
+   clearTimeout(timer);
+   if(e.detail>0&&performance.now()-synthetic<350){e.preventDefault();e.stopImmediatePropagation()}
+ },true)
+}
 $('next').onclick=()=>reset({look:(st.look+1)%6,fl:(st.fl+1+Math.floor(random()*5))%6,hard:st.hard,core:(st.core+1)%3});
 $('sound').onclick=()=>{sound=!sound;setSound();if(sound){audio.unlock();sfx('select')};try{localStorage.setItem('crunch.audio',sound?'on':'off')}catch{}};
 document.addEventListener('pointerdown',()=>{if(sound)audio.unlock()},{capture:true,passive:true});
